@@ -37,10 +37,59 @@ dev: ## Run in development mode
 	$(PYTHON) -m uvicorn backend.app:app --reload --host 0.0.0.0 --port 8000 &
 	cd frontend && $(NPM) start
 
-test: ## Run tests
-	@echo "$(BLUE)Running tests...$(NC)"
-	$(PYTHON) -m pytest tests/ -v
+test: ## Run all tests with 100% coverage
+	@echo "$(BLUE)Running tests with 100% coverage...$(NC)"
+	$(PIP) install -r requirements-test.txt
+	$(PYTHON) -m pytest tests/ -v --cov=backend --cov=cli --cov-report=term-missing --cov-report=html:htmlcov --cov-fail-under=100
 	cd frontend && $(NPM) test -- --coverage --watchAll=false
+
+test-unit: ## Run unit tests only
+	@echo "$(BLUE)Running unit tests...$(NC)"
+	$(PYTHON) -m pytest tests/unit/ -v --cov=backend --cov=cli --cov-report=term-missing --cov-fail-under=100
+
+test-integration: ## Run integration tests only
+	@echo "$(BLUE)Running integration tests...$(NC)"
+	$(PYTHON) -m pytest tests/integration/ -v -m integration
+
+test-e2e: ## Run end-to-end tests only
+	@echo "$(BLUE)Running end-to-end tests...$(NC)"
+	$(PYTHON) -m pytest tests/e2e/ -v -m e2e
+
+test-coverage: ## Generate coverage report
+	@echo "$(BLUE)Generating coverage report...$(NC)"
+	$(PYTHON) -m pytest tests/ --cov=backend --cov=cli --cov-report=html:htmlcov --cov-report=xml:coverage.xml
+
+test-parallel: ## Run tests in parallel
+	@echo "$(BLUE)Running tests in parallel...$(NC)"
+	$(PYTHON) -m pytest tests/ -v -n auto
+
+test-quick: ## Run quick tests (unit only, no coverage)
+	@echo "$(BLUE)Running quick tests...$(NC)"
+	$(PYTHON) -m pytest tests/unit/ -v -x
+
+test-watch: ## Run tests in watch mode
+	@echo "$(BLUE)Running tests in watch mode...$(NC)"
+	$(PYTHON) -m pytest tests/ -v -f
+
+test-debug: ## Run tests with debug output
+	@echo "$(BLUE)Running tests with debug output...$(NC)"
+	$(PYTHON) -m pytest tests/ -v -s --tb=long
+
+test-performance: ## Run performance tests
+	@echo "$(BLUE)Running performance tests...$(NC)"
+	$(PYTHON) -m pytest tests/ -v -m performance --benchmark-only
+
+test-security: ## Run security tests
+	@echo "$(BLUE)Running security tests...$(NC)"
+	$(PYTHON) -m bandit -r backend/ cli.py
+	$(PYTHON) -m safety check
+
+test-lint: ## Run linting
+	@echo "$(BLUE)Running linting...$(NC)"
+	$(PYTHON) -m flake8 backend/ cli.py tests/
+	$(PYTHON) -m black --check backend/ cli.py tests/
+	$(PYTHON) -m isort --check-only backend/ cli.py tests/
+	$(PYTHON) -m mypy backend/ cli.py
 
 lint: ## Check code
 	@echo "$(BLUE)Checking code...$(NC)"
