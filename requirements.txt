@@ -47,3 +47,9 @@ click==8.1.7
 typer==0.9.0
 python-multipart==0.0.6
 jinja2==3.1.2
+
+# Error handling and retry
+tenacity==8.2.3
+
+# Async support
+asyncio-mqtt==0.16.1

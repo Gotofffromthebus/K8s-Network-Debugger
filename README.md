@@ -191,7 +191,9 @@ curl "http://localhost:8000/api/v1/analysis/health-score/default"
 curl "http://localhost:8000/api/v1/analysis/performance/default"
 ```
 
-## 🧠 Local AI Engine
+## 🧠 Smart Rule Engine
+
+**Rule-based network analysis with pattern matching** - no external APIs required:
 
 ### How it works?
 
@@ -200,6 +202,8 @@ curl "http://localhost:8000/api/v1/analysis/performance/default"
 3. **Dynamic Rule Creation** based on found patterns
 4. **Statistical Analysis** of performance
 5. **Recommendation Generation** with confidence
+
+> **Note**: This is a rule-based system with expert knowledge, not machine learning AI
 
 ### Analysis Examples
 

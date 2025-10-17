@@ -10,23 +10,25 @@ metadata:
   name: knd-agent
   namespace: knd-system
 ---
+# Namespace-scoped Role (safer than ClusterRole)
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRole
+kind: Role
 metadata:
   name: knd-backend
+  namespace: knd-system  # Specific namespace only
 rules:
 - apiGroups: [""]
-  resources: ["pods", "services", "nodes", "namespaces"]
-  verbs: ["get", "list", "watch"]
+  resources: ["pods", "services"]  # Removed nodes, namespaces
+  verbs: ["get", "list"]  # Removed "watch" to reduce load
 - apiGroups: ["apps"]
   resources: ["deployments", "daemonsets"]
-  verbs: ["get", "list", "watch"]
+  verbs: ["get", "list"]
 - apiGroups: ["networking.k8s.io"]
   resources: ["networkpolicies"]
-  verbs: ["get", "list", "watch"]
+  verbs: ["get", "list"]
 - apiGroups: ["extensions"]
   resources: ["ingresses"]
-  verbs: ["get", "list", "watch"]
+  verbs: ["get", "list"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
@@ -40,13 +42,15 @@ rules:
   resources: ["pods/exec"]
   verbs: ["create"]
 ---
+# RoleBinding instead of ClusterRoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRoleBinding
+kind: RoleBinding
 metadata:
   name: knd-backend
+  namespace: knd-system
 roleRef:
   apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
+  kind: Role  # Changed from ClusterRole
   name: knd-backend
 subjects:
 - kind: ServiceAccount
