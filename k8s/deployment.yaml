@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: knd-backend
+  namespace: knd-system
+  labels:
+    app: knd-backend
+    app.kubernetes.io/name: k8s-network-debugger
+    app.kubernetes.io/component: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: knd-backend
+  template:
+    metadata:
+      labels:
+        app: knd-backend
+    spec:
+      containers:
+      - name: backend
+        image: knd/backend:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: KUBERNETES_NAMESPACE
+          value: knd-system
+        - name: REDIS_URL
+          value: "redis://knd-redis:6379"
+        - name: DATABASE_URL
+          value: "sqlite:///data/knd.db"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+      - name: data
+        emptyDir: {}
+      serviceAccountName: knd-backend
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: knd-backend
+  namespace: knd-system
+  labels:
+    app: knd-backend
+spec:
+  selector:
+    app: knd-backend
+  ports:
+  - port: 8080
+    targetPort: 8080
+    protocol: TCP
+  type: ClusterIP

@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: test-apps
+  labels:
+    name: test-apps
+    app.kubernetes.io/name: knd-test-applications
+
